@@ -18,6 +18,9 @@ OBBIETTIVI_DIR = os.path.join(BASE_DIR, "Obbiettivi")
 DEFAULT_API_HOST = "127.0.0.1"
 DEFAULT_API_PORT = 5050
 
+# Sicurezza: disabilita l'esecuzione di comandi (start/stop servizi) dall'API web
+ALLOW_WEB_COMMANDS = False
+
 # Codici ANSI originali (preservati per compatibilità)
 RED = "\033[91m"
 WHITE = "\033[97m"

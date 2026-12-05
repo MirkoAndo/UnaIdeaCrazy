@@ -3,7 +3,7 @@
 Questo documento definisce in modo completo:
 1. **La struttura teorica e tecnica dell'attuale progetto** (stack portabile, orchestratore desktop Python a 4 tab, listener HTTP/JSON su porta `5050`, script batch e landing page PHP/CSS).
 2. **La struttura futura e la progettazione dettagliata dei 3 servizi web** ospitati in `OcchioDiFalcoWebServer/`:
-   - **Servizio #1**: `Server Health Checker` (`/occhio-di-falco/`)
+   - **Servizio #1**: `Server Health Checker` (`/health-checker/`)
    - **Servizio #2**: `My Cloud · File Server` (`/my-cloud/`)
    - **Servizio #3**: `Discovery Server · Web Server Provider` (`/discovery-server/`)
 
@@ -21,7 +21,7 @@ L'architettura si fonda su **due ambienti cooperanti**:
    - Espone un **Listener HTTP/JSON locale (`127.0.0.1:5050`)** che funge da ponte (bridge) in tempo reale verso l'applicazione web.
 2. **Ambiente Web Server & Portale Servizi (`Apache 2.4` + `PHP 8.5 DSO` + `MySQL 26.10.0`)**:
    - Apache serve la `DocumentRoot` (`OcchioDiFalcoWebServer/`), eseguendo PHP come modulo nativo in-process (`php8apache2_4.dll`).
-   - La **Landing Page (`index.php` + `style-root/landing.css`)** verifica istantaneamente lo stato dello stack e smista l'utente verso i **3 servizi web** (`/occhio-di-falco/`, `/my-cloud/`, `/discovery-server/`) e verso `/phpmyadmin/`.
+   - La **Landing Page (`index.php` + `style-root/landing.css`)** verifica istantaneamente lo stato dello stack e smista l'utente verso i **3 servizi web** (`/health-checker/`, `/my-cloud/`, `/discovery-server/`) e verso `/phpmyadmin/`.
 
 ```text
                        ┌───────────────────────────────────────────┐
@@ -50,7 +50,7 @@ L'architettura si fonda su **due ambienti cooperanti**:
                                                        ▼                             ▼                             ▼
                                           ┌─────────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────┐
                                           │      SERVIZIO #1        │   │      SERVIZIO #2        │   │      SERVIZIO #3        │
-                                          │    /occhio-di-falco/    │   │       /my-cloud/        │   │   /discovery-server/    │
+                                          │    /health-checker/     │   │       /my-cloud/        │   │   /discovery-server/    │
                                           │  Server Health Checker  │   │  My Cloud File Server   │   │   Web Server Provider   │
                                           └─────────────────────────┘   └─────────────────────────┘   └─────────────────────────┘
 ```
@@ -92,7 +92,7 @@ L'applicazione Python è stata ingegnerizzata con un'architettura modulare all'i
    - **Tab 1 (`OverviewTab`)**: Card di controllo rapido per Apache, MySQL e Risorse Hardware (barre CPU/RAM), tabella `services_status` con filtro live e ispettore ASCII.
    - **Tab 2 (`CommandsTab`)**: Console interattiva sostitutiva di `input()`, catalogo `CUSTOM_COMMANDS` filtrabile per servizio e ispettore del codice sorgente dei file `.bat`.
    - **Tab 3 (`MonitorTab`)**: Scanner live delle porte TCP (`80`, `443`, `3306`, `5050` + test porta custom) ed esploratore ad albero della gerarchia file con confronto rispetto a XAMPP e visualizzatore integrato dei file `.conf`/`.ini`.
-   - **Tab 4 (`RequestsTab`)**: Server HTTP multi-thread (`ReusableThreadingHTTPServer` su `127.0.0.1:5050`) che ascolta le richieste dei client web (come `/occhio-di-falco/`), registra ogni transazione in una tabella live, mostra lo **script di risposta** (Payload JSON, Script Python Handler e Script Client PHP/JS) e include una **Console Live di Ascolto e Risposta**.
+   - **Tab 4 (`RequestsTab`)**: Server HTTP multi-thread (`ReusableThreadingHTTPServer` su `127.0.0.1:5050`) che ascolta le richieste dei client web (come `/health-checker/`), registra ogni transazione in una tabella live, mostra lo **script di risposta** (Payload JSON, Script Python Handler e Script Client PHP/JS) e include una **Console Live di Ascolto e Risposta**.
    - **Sincronizzazione Thread-Safe (`queue.Queue`)**: Tutte le comunicazioni dai thread secondari (WMI, scanner socket, script batch, server HTTP `:5050`) verso i widget Tkinter avvengono tramite code thread-safe (`_app_ui_queue` e `_ui_queue`) svuotate nel main thread, evitando qualsiasi race condition.
 
 ---
@@ -106,7 +106,7 @@ La landing page principale svolge il ruolo di **Service Gateway**:
 - **Diagnostica Istantanea in PHP**:
   - Verifica se MySQL risponde sulla porta `127.0.0.1:3306` tramite `checkTcpPort()` (`@fsockopen` con timeout di `0.15s` per non rallentare mai il caricamento).
   - Rileva `gethostname()`, IP/Porta, versione PHP/SAPI, sistema operativo host e timestamp del server.
-  - Controlla tramite `is_dir()` l'esistenza fisica delle sottocartelle `occhio-di-falco/`, `my-cloud/`, `discovery-server/` e `phpmyadmin/`, aggiornando dinamicamente i badge delle 3 card.
+  - Controlla tramite `is_dir()` l'esistenza fisica delle sottocartelle `health-checker/`, `my-cloud/`, `discovery-server/` e `phpmyadmin/`, aggiornando dinamicamente i badge delle 3 card.
 
 ---
 
@@ -119,14 +119,14 @@ OcchioDiFalcoWebServer/
 ├── index.php                       # Landing Page (Gateway ai 3 servizi)
 ├── style-root/
 │   └── landing.css                 # Stile globale coordinato Dark/Slate
-├── occhio-di-falco/                # [SERVIZIO #1] Server Health Checker
+├── health-checker/                 # [SERVIZIO #1] Server Health Checker (Default Stack)
 ├── my-cloud/                       # [SERVIZIO #2] My Cloud · File Server
 └── discovery-server/               # [SERVIZIO #3] Discovery Server · Web Server Provider
 ```
 
 ---
 
-## 2.1 SERVIZIO #1 — Server Health Checker (`/occhio-di-falco/`)
+## 2.1 SERVIZIO #1 — Server Health Checker (`/health-checker/`)
 
 ### Obiettivo Funzionale
 Fornire una dashboard web interattiva che mostri lo stato di salute della macchina ospitante in tempo reale (CPU, RAM, Spazio Disco, Rete, Stato e PID dei processi Apache, MySQL e Python), permetta l'avvio/arresto manuale dei singoli servizi e visualizzi il registro storico degli eventi (`INFO`, `WARNING`, `CRITICAL`) con sistema di notifiche popup in coda.
@@ -137,8 +137,8 @@ Il Server Health Checker sfrutta direttamente il **Listener HTTP della Tab 4** (
 
 ```text
 ┌─────────────────────────────────────────────────────────────────────────┐
-│               BROWSER: http://127.0.0.1/occhio-di-falco/                │
-│         Polling asincrono JS fetch() ogni ~3s + Controlli UI            │
+│                BROWSER: http://127.0.0.1/health-checker/                │
+│         Polling asincrono JS fetch() ogni 4s + Controlli UI             │
 └───────────────────┬─────────────────────────────────┬───────────────────┘
                     │                                 │
       1. Richiesta Telemetria / Azione       2. Lettura / Scrittura Event Log
@@ -157,22 +157,22 @@ Il Server Health Checker sfrutta direttamente il **Listener HTTP della Tab 4** (
 ```
 
 1. **Modalità Primaria (Python Listener Online su `:5050`)**:
-   - La pagina `/occhio-di-falco/` interroga `http://127.0.0.1:5050/api/health`.
+   - La pagina `/health-checker/` interroga `http://127.0.0.1:5050/api/health`.
    - Nella **Tab 4 di OcchioDiFalco GUI** vengono visualizzati in diretta la richiesta ricevuta dal client, il payload JSON inviato e la riga di log nella console.
    - Il JSON restituisce: `cpu_percent`, `ram_used_mb`, `ram_total_mb`, `ram_percent`, `disk_used_gb`, `disk_total_gb`, `disk_free_gb`, `disk_percent`, lo stato e i PID di `occhio_di_falco`, `APACHE`, `MYSQL`, `PHP` e la latenza delle porte `80`, `443`, `3306`, `5050`.
 2. **Modalità Fallback (Python Listener Offline)**:
    - Se `127.0.0.1:5050` non risponde, `api_health.php` segnala `OcchioDiFalco Python Listener: OFFLINE` (generando un alert `CRITICAL`), ma continua a fornire i dati rilevabili direttamente da PHP (`disk_total_space`, `disk_free_space`, stato socket `3306` di MySQL, stato `ONLINE` di Apache/PHP).
 
-### Struttura Futura dei File in `OcchioDiFalcoWebServer/occhio-di-falco/`
+### Struttura Futura dei File in `OcchioDiFalcoWebServer/health-checker/`
 
 ```text
-OcchioDiFalcoWebServer/occhio-di-falco/
+OcchioDiFalcoWebServer/health-checker/
 ├── index.php               # Dashboard principale Server Health Checker
 ├── api_health.php          # Proxy/Fallback PHP verso 127.0.0.1:5050 e lettura Event Log MySQL
 ├── style/
 │   └── health.css          # Stili specifici per gauge CPU/RAM/Disco, tabella servizi e popup alert
 └── js/
-    └── health.js           # Polling ogni 3s, aggiornamento DOM barre/badge e coda Popup (1 evento alla volta)
+    └── health.js           # Polling ogni 4s, aggiornamento DOM barre/badge e coda Popup (1 evento alla volta)
 ```
 
 ### Schema Database MySQL per il Registro Eventi (`events`)
@@ -364,7 +364,7 @@ Tutti e 3 i servizi condividono la stessa filosofia architetturale:
         ┌───────────────────────────────┼───────────────────────────────┐
         ▼                               ▼                               ▼
 ┌───────────────────┐           ┌───────────────────┐           ┌───────────────────┐
-│ /occhio-di-falco/ │◄─────────►│    /my-cloud/     │◄─────────►│/discovery-server/ │
+│  /health-checker/ │◄─────────►│    /my-cloud/     │◄─────────►│/discovery-server/ │
 │  Health Checker   │  Topbar   │    File Server    │  Topbar   │   Web Provider    │
 └─────────┬─────────┘  Comune   └─────────┬─────────┘  Comune   └─────────┬─────────┘
           │                               │                               │
@@ -378,7 +378,7 @@ Tutti e 3 i servizi condividono la stessa filosofia architetturale:
    - Ogni servizio presenta in alto la stessa barra `OcchioDiFalco` con il pulsante rapido per tornare alla **Landing Page (`/`)** o passare direttamente agli altri due servizi.
 2. **Design System Unificato**:
    - Tutti i servizi utilizzano la stessa palette Dark/Slate (`#0f172a` / `#1e293b`) con il proprio colore d'accento distintivo:
-     - **Sky Blue (`#38bdf8`)** per **Server Health Checker** (`/occhio-di-falco/`)
+     - **Sky Blue (`#38bdf8`)** per **Server Health Checker** (`/health-checker/`)
      - **Emerald Green (`#22c55e`)** per **My Cloud · File Server** (`/my-cloud/`)
      - **Royal Purple (`#a855f7`)** per **Discovery Server** (`/discovery-server/`)
 3. **Funzionamento 100% Locale & Offline**:

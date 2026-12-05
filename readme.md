@@ -2,7 +2,7 @@
 
 Piattaforma locale per Windows che unisce una **Web Application modulare a 3 servizi** e un **Pannello di Controllo Desktop interattivo (Python GUI + HTTP API Listener)**:
 
-1. **Server Health Checker (`/occhio-di-falco/`)** – monitoraggio web dello stato dei processi, telemetria hardware (CPU, RAM, Disco, Porte TCP) e registro eventi in comunicazione diretta con il listener Python.
+1. **Server Health Checker (`/health-checker/`)** – monitoraggio web dello stato dei processi, telemetria hardware (CPU, RAM, Disco, Porte TCP) e registro eventi in comunicazione diretta con il listener Python.
 2. **My Cloud · File Server (`/my-cloud/`)** – file manager e cloud storage locale con navigazione cartelle, upload/download protetto da PHP e condivisione tramite link temporanei a scadenza.
 3. **Discovery Server (`/discovery-server/`)** – Web Server Provider che scansiona ed elenca automaticamente tutti i siti e i progetti web caricati all'interno della propria directory.
 4. **OcchioDiFalco Desktop GUI (`main.pyw` / `occhio_di_falco/`)** – orchestratore desktop (`tkinter`/`ttk`) a 4 schede con telemetria WMI/Win32, esecuzione script batch, scanner porte TCP e server HTTP listener (`127.0.0.1:5050`) con console live delle richieste client.
@@ -75,7 +75,7 @@ GitHub/
     │   ├── index.php                   # Landing Page principale con accesso ai 3 servizi
     │   ├── style-root/
     │   │   └── landing.css             # Foglio di stile Dark/Slate della Landing Page
-    │   ├── occhio-di-falco/            # Servizio #1: Server Health Checker
+    │   ├── health-checker/             # Servizio #1: Server Health Checker (Default Stack)
     │   ├── my-cloud/                   # Servizio #2: My Cloud (File Server / FTP Web)
     │   ├── discovery-server/           # Servizio #3: Discovery Server (Web Server Provider)
     │   └── phpmyadmin/                 # phpMyAdmin 5.2.3 per amministrazione MySQL
@@ -115,7 +115,7 @@ Il pannello di controllo desktop è progettato secondo una separazione netta del
 | `occhio_di_falco/tab_overview.py` | **Tab 1 – Panoramica & Dati `main.pyw`**: Card dedicate per **Apache HTTP Server**, **MySQL Database Server** e **Risorse & Hardware** con badge dinamici (`ONLINE`/`OFFLINE` + PID), pulsanti rapidi, tabella `services_status` filtrabile e anteprima live di `Occhio_di_falco_table`. |
 | `occhio_di_falco/tab_commands.py` | **Tab 2 – Comandi Custom & Script Batch**: Barra di esecuzione comandi interattiva, catalogo filtrabile di `CUSTOM_COMMANDS` e ispettore in sola lettura del codice sorgente dei file `.bat`. |
 | `occhio_di_falco/tab_monitor.py` | **Tab 3 – Monitor Porte & Struttura Servizi**: Scanner porte TCP locali (`127.0.0.1:80`, `127.0.0.1:443`, `127.0.0.1:3306`, `127.0.0.1:5050` + porta custom) tramite `socket` ed esploratore ad albero della gerarchia reale dello stack con anteprima dei file di configurazione. |
-| `occhio_di_falco/tab_requests.py` | **Tab 4 – Listener Richieste & Console Risposte**: Server HTTP multi-thread (`ReusableThreadingHTTPServer` su `127.0.0.1:5050`) che intercetta le richieste effettuate dai client web (es. `/occhio-di-falco/`), mostra la tabella delle richieste ricevute, l'ispettore a 3 viste dello script/payload di risposta e la console live socket. |
+| `occhio_di_falco/tab_requests.py` | **Tab 4 – Listener Richieste & Console Risposte**: Server HTTP multi-thread (`ReusableThreadingHTTPServer` su `127.0.0.1:5050`) che intercetta le richieste effettuate dai client web (es. `/health-checker/`), mostra la tabella delle richieste ricevute, l'ispettore a 3 viste dello script/payload di risposta e la console live socket. |
 | `occhio_di_falco/app.py` | Finestra principale `OcchioDiFalcoGUI`: coordina l'header, il `ttk.Notebook` a 4 schede, la coda thread-safe `_app_ui_queue` per l'aggiornamento UI, il pannello di log scorrevole `ScrolledText`, la barra di stato e il ciclo di auto-refresh asincrono. |
 
 ---
@@ -127,7 +127,7 @@ La `DocumentRoot` di Apache (`OcchioDiFalcoWebServer/`) ospita la landing page p
 - **`index.php` + `style-root/landing.css`**:
   - Esegue un controllo istantaneo in PHP dello stato di Apache, della versione PHP/SAPI, del Sistema Operativo host e della raggiungibilità del socket MySQL (`127.0.0.1:3306` con timeout rapido a `150ms`).
   - Verifica dinamicamente tramite `is_dir()` la presenza delle cartelle dei 3 servizi e presenta le rispettive card di accesso:
-    1. **Servizio #1 – Server Health Checker (`/occhio-di-falco/`)**: diagnostica hardware, stato processi e log eventi della macchina ospitante.
+    1. **Servizio #1 – Server Health Checker (`/health-checker/`)**: diagnostica hardware, stato processi e log eventi della macchina ospitante.
     2. **Servizio #2 – My Cloud · File Server (`/my-cloud/`)**: archiviazione, organizzazione cartelle, upload/download protetto e condivisione file tramite link temporanei.
     3. **Servizio #3 – Discovery Server (`/discovery-server/`)**: Web Server Provider che scansiona ed elenca tutti i siti web caricati nella propria directory per avviarli con un click.
 
@@ -355,11 +355,11 @@ python main.pyw
    - Albero gerarchico interattivo dell'intero stack (`UnaIdeaCrazy` e `Servizi_UnaIdeaCrazy`) con corrispondenza rispetto a un ambiente XAMPP tradizionale e anteprima integrata dei file di configurazione (`env.conf`, `httpd.conf`, `my.ini`, `php.ini`).
 4. **Tab 4 – Listener Richieste & Console Risposte**:
    - **Controllo Listener HTTP (`127.0.0.1:5050`)**: avvio/arresto del server HTTP multi-thread integrato e simulatore di richieste client (`🧪 Simula Richiesta Client`).
-   - **Tabella Richieste Client**: intercetta e mostra in tempo reale tutte le richieste provenienti dal client web (es. da `http://127.0.0.1/occhio-di-falco/`), riportando `#ID`, `Orario`, `Metodo`, `Endpoint`, `Origine/Referer`, `Status HTTP`, `Latenza (ms)` e `Dimensione Payload`.
+   - **Tabella Richieste Client**: intercetta e mostra in tempo reale tutte le richieste provenienti dal client web (es. da `http://127.0.0.1/health-checker/`), riportando `#ID`, `Orario`, `Metodo`, `Endpoint`, `Origine/Referer`, `Status HTTP`, `Latenza (ms)` e `Dimensione Payload`.
    - **Ispettore Script di Risposta (3 Viste)**:
      - *Payload JSON Risposta*: header HTTP della richiesta e JSON completo restituito al client.
      - *Script Python Handler*: codice sorgente del costruttore del payload in Python.
-     - *Script Client PHP/JS*: snippet di integrazione PHP e JavaScript (`fetch`) per `/occhio-di-falco/`.
+     - *Script Client PHP/JS*: snippet di integrazione PHP e JavaScript (`fetch`) per `/health-checker/`.
    - **Console Listener Live**: terminale dedicato che mostra in diretta i log di ascolto socket (`[LISTEN]`), le richieste in ingresso (`[REQ <<]`) e le risposte inviate (`[RES >>]`).
 
 ### Comandi Custom Supportati
@@ -378,7 +378,7 @@ python main.pyw
 | Risorsa / Servizio | URL Locale | Descrizione |
 |---|---|---|
 | **Landing Page Portale** | <http://127.0.0.1/> | Pagina iniziale con stato rapido e accesso ai 3 servizi |
-| **Servizio #1 – Server Health Checker** | <http://127.0.0.1/occhio-di-falco/> | Dashboard web telemetria hardware, processi ed eventi |
+| **Servizio #1 – Server Health Checker** | <http://127.0.0.1/health-checker/> | Dashboard web telemetria hardware, processi ed eventi |
 | **Servizio #2 – My Cloud (File Server)** | <http://127.0.0.1/my-cloud/> | File manager locale, upload/download e link temporanei |
 | **Servizio #3 – Discovery Server** | <http://127.0.0.1/discovery-server/> | Web Server Provider con catalogo automatico dei siti ospitati |
 | **phpMyAdmin** | <http://127.0.0.1/phpmyadmin/> | Amministrazione database MySQL (`127.0.0.1:3306`) |

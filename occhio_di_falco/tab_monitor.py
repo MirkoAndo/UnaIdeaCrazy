@@ -261,7 +261,7 @@ class MonitorTab(ttk.Frame):
         for sub_name, role_desc, xampp_eq in [
             ("index.php", "Landing page principale PHP (DirectoryIndex)", "htdocs/index.php"),
             (os.path.join("style-root", "landing.css"), "Foglio di stile CSS della landing page", "htdocs/style-root/landing.css"),
-            ("occhio-di-falco", "Servizio #1: Server Health Checker & Telemetria", "htdocs/occhio-di-falco/"),
+            ("health-checker", "Servizio #1: Server Health Checker & Telemetria", "htdocs/health-checker/"),
             ("my-cloud", "Servizio #2: My Cloud / FTP File Server", "htdocs/my-cloud/"),
             ("discovery-server", "Servizio #3: Discovery Server (Web Server Provider)", "htdocs/discovery-server/"),
             ("phpmyadmin", "phpMyAdmin 5.2.3 (Gestione MySQL via Web)", "htdocs/phpmyadmin/"),

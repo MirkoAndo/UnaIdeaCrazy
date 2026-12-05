@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * UnaIdeaCrazy — OcchioDiFalco Web Server
  * Landing Page principale per l'accesso ai 3 servizi:
- * 1. Health Checker & OcchioDiFalco (/occhio-di-falco/)
+ * 1. Server Health Checker (/health-checker/)
  * 2. My Cloud / FTP File Server (/my-cloud/)
  * 3. Discovery Server / Web Server Provider (/discovery-server/)
  */
@@ -37,7 +37,7 @@ function checkTcpPort(string $host, int $port, float $timeout = 0.15): bool {
 $mysqlOnline = checkTcpPort('127.0.0.1', 3306);
 
 // Verifica se le sottocartelle dei servizi sono già presenti
-$odfDirExists       = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'occhio-di-falco');
+$healthDirExists    = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'health-checker');
 $cloudDirExists     = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'my-cloud');
 $discoveryDirExists = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'discovery-server');
 $pmaDirExists       = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'phpmyadmin');
@@ -83,9 +83,6 @@ $pmaDirExists       = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'phpmyadmin');
                     MySQL :3306 · OFFLINE
                 </div>
             <?php endif; ?>
-
-
-            </div>
         </div>
     </header>
 
@@ -103,13 +100,13 @@ $pmaDirExists       = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'phpmyadmin');
         <!-- Three Distinct Services Grid -->
         <section class="services-grid">
 
-            <!-- SERVIZIO 1: HEALTH CHECKER / OCCHIO DI FALCO -->
-            <a href="/occhio-di-falco/" class="service-card card-health">
+            <!-- SERVIZIO 1: SERVER HEALTH CHECKER -->
+            <a href="/health-checker/" class="service-card card-health">
                 <div>
                     <div class="card-header">
                         <div class="card-icon icon-health" aria-hidden="true">🩺</div>
                         <span class="card-tag">
-                            <?= $odfDirExists ? 'Servizio #1 · Attivo' : 'Servizio #1 · Health Monitor' ?>
+                            <?= $healthDirExists ? 'Servizio #1 · Attivo' : 'Servizio #1 · Health Monitor' ?>
                         </span>
                     </div>
 
@@ -138,7 +135,7 @@ $pmaDirExists       = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'phpmyadmin');
                 </div>
 
                 <div class="card-footer">
-                    <code class="route-code">/occhio-di-falco/</code>
+                    <code class="route-code">/health-checker/</code>
                     <span class="btn-launch btn-blue">
                         Health Checker →
                     </span>
@@ -256,7 +253,7 @@ $pmaDirExists       = is_dir(__DIR__ . DIRECTORY_SEPARATOR . 'phpmyadmin');
             <strong>UnaIdeaCrazy</strong> · OcchioDiFalco Web Server (`127.0.0.1`)
         </div>
         <div class="footer-links">
-            <a href="/occhio-di-falco/">🩺 Health Checker</a>
+            <a href="/health-checker/">🩺 Health Checker</a>
             <span>·</span>
             <a href="/my-cloud/">☁️ My Cloud</a>
             <span>·</span>

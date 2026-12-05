@@ -1,0 +1,885 @@
+/*
+ * Server Health Checker — Foglio di Stile Default Stack
+ * Palette, colori semantici, pulsanti, notebook tab, tabelle Treeview e progressbar
+ * allineati direttamente a `occhio_di_falco/styles.py` (ThemeColors Dark/Slate).
+ */
+
+:root {
+    --bg-main: #0f172a;          /* ThemeColors.BG_MAIN (Slate 900) */
+    --bg-card: #1e293b;          /* ThemeColors.BG_CARD (Slate 800) */
+    --bg-card-hover: #243247;
+    --bg-input: #0b1120;         /* ThemeColors.BG_INPUT (Slate 950) */
+    --bg-console: #060b16;       /* RequestsTab console_text */
+    --bg-statusbar: #020617;     /* OcchioDiFalcoGUI status_bar */
+    --fg-text: #f8fafc;          /* ThemeColors.FG_TEXT (Slate 50) */
+    --fg-muted: #94a3b8;         /* ThemeColors.FG_MUTED (Slate 400) */
+    --fg-info: #cbd5e1;          /* Log INFO */
+    --accent-blue: #38bdf8;      /* ThemeColors.ACCENT_BLUE (Sky 400) */
+    --accent-blue-dark: #0284c7; /* Primary.TButton / Selected Tab */
+    --accent-blue-hover: #0369a1;/* Selected Treeview / Primary Active */
+    --accent-green: #22c55e;     /* ThemeColors.ACCENT_GREEN */
+    --btn-green: #16a34a;        /* Success.TButton */
+    --btn-green-hover: #15803d;
+    --accent-red: #ef4444;       /* ThemeColors.ACCENT_RED */
+    --btn-red: #dc2626;          /* Danger.TButton */
+    --btn-red-hover: #b91c1c;
+    --accent-amber: #f59e0b;     /* ThemeColors.ACCENT_AMBER */
+    --btn-amber: #d97706;        /* Warning.TButton */
+    --btn-amber-hover: #b45309;
+    --border-color: #334155;     /* ThemeColors.BORDER_COLOR (Slate 700) */
+    --btn-default: #334155;      /* TButton */
+    --btn-default-hover: #475569;
+    --btn-disabled-bg: #1e293b;
+    --btn-disabled-fg: #64748b;
+    --badge-ok-bg: #163d2b;
+    --badge-ok-fg: #86efac;
+    --badge-err-bg: #45202a;
+    --badge-err-fg: #fda4af;
+    --badge-mod-bg: rgba(56, 189, 248, 0.14);
+    --tag-ok: #4ade80;
+    --tag-warn: #fbbf24;
+    --tag-err: #f87171;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg-main);
+    color: var(--fg-text);
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+code,
+.mono {
+    font-family: Consolas, "Courier New", monospace;
+}
+
+code {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.08rem 0.38rem;
+    font-size: 0.82rem;
+    color: var(--accent-blue);
+}
+
+.bold {
+    font-weight: 700;
+}
+
+.text-muted {
+    color: var(--fg-muted);
+    font-size: 0.85rem;
+}
+
+.col-center {
+    text-align: center;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* =========================================================================
+ * TOPBAR & NAVIGAZIONE CONDIVISA
+ * ========================================================================= */
+.topbar {
+    background-color: var(--bg-input);
+    border-bottom: 1px solid var(--border-color);
+    padding: 0.7rem 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.9rem;
+}
+
+.topbar-left {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1.25rem;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+}
+
+.brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, var(--accent-blue-dark), var(--accent-blue));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.25rem;
+    flex-shrink: 0;
+}
+
+.brand-text h1 {
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.tag-stack {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    background-color: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--accent-blue);
+    padding: 0.12rem 0.5rem;
+    border-radius: 4px;
+}
+
+.brand-text span {
+    font-size: 0.78rem;
+    color: var(--fg-muted);
+}
+
+.nav-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+}
+
+.nav-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.4rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: none;
+    color: var(--fg-muted);
+    background-color: var(--bg-card);
+    border: 1px solid transparent;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+    background-color: var(--border-color);
+    color: #ffffff;
+}
+
+.nav-link.active {
+    background-color: var(--accent-blue-dark);
+    color: #ffffff;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.toggle-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--fg-text);
+    cursor: pointer;
+    user-select: none;
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    padding: 0.36rem 0.65rem;
+    border-radius: 4px;
+}
+
+.toggle-check input[type="checkbox"] {
+    accent-color: var(--accent-blue);
+    width: 15px;
+    height: 15px;
+    cursor: pointer;
+}
+
+.countdown-pill {
+    font-family: Consolas, monospace;
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+    background-color: var(--bg-input);
+    padding: 0.08rem 0.4rem;
+    border-radius: 4px;
+    min-width: 28px;
+    text-align: center;
+}
+
+/* =========================================================================
+ * PULSANTI & BADGE (Stile `styles.py`: TButton / Primary / Success / Danger)
+ * ========================================================================= */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.4rem;
+    padding: 0.45rem 0.85rem;
+    border-radius: 4px;
+    border: none;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+    text-decoration: none;
+    color: var(--fg-text);
+    background-color: var(--btn-default);
+    transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.btn:hover:not(:disabled) {
+    background-color: var(--btn-default-hover);
+}
+
+.btn:disabled {
+    background-color: var(--btn-disabled-bg);
+    color: var(--btn-disabled-fg);
+    cursor: not-allowed;
+    border: 1px solid var(--border-color);
+}
+
+.btn-sm {
+    padding: 0.32rem 0.68rem;
+    font-size: 0.8rem;
+}
+
+.btn-primary {
+    background-color: var(--accent-blue-dark);
+    color: #ffffff;
+}
+
+.btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-blue-hover);
+}
+
+.btn-success {
+    background-color: var(--btn-green);
+    color: #ffffff;
+}
+
+.btn-success:hover:not(:disabled) {
+    background-color: var(--btn-green-hover);
+}
+
+.btn-danger {
+    background-color: var(--btn-red);
+    color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+    background-color: var(--btn-red-hover);
+}
+
+.btn-warning {
+    background-color: var(--btn-amber);
+    color: #ffffff;
+}
+
+.btn-warning:hover:not(:disabled) {
+    background-color: var(--btn-amber-hover);
+}
+
+.status-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.28rem 0.68rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+}
+
+.badge-online {
+    background-color: var(--badge-ok-bg);
+    color: var(--badge-ok-fg);
+}
+
+.badge-offline {
+    background-color: var(--badge-err-bg);
+    color: var(--badge-err-fg);
+}
+
+.badge-module {
+    background-color: var(--badge-mod-bg);
+    color: var(--accent-blue);
+    border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.mode-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.22rem 0.6rem;
+    border-radius: 4px;
+    font-size: 0.78rem;
+    font-weight: 600;
+}
+
+.mode-primary {
+    background-color: rgba(22, 61, 43, 0.75);
+    color: var(--badge-ok-fg);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+}
+
+.mode-fallback {
+    background-color: rgba(69, 32, 42, 0.75);
+    color: var(--tag-warn);
+    border: 1px solid rgba(245, 158, 11, 0.4);
+}
+
+.mode-module {
+    background-color: rgba(56, 189, 248, 0.12);
+    color: var(--accent-blue);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+}
+
+/* =========================================================================
+ * LAYOUT PRINCIPALE & CARD (`Card.TFrame`, `CardTitle.TLabel`)
+ * ========================================================================= */
+.main-shell {
+    width: 100%;
+    max-width: 1480px;
+    margin: 0 auto;
+    padding: 1rem 1.25rem;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 0.9rem;
+}
+
+.card {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+}
+
+.card-title {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--accent-blue);
+}
+
+/* Griglia 4 Card Stack */
+.stack-cards-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(240px, 1fr));
+    gap: 0.85rem;
+}
+
+.card-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+}
+
+.card-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 0.3rem;
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.security-disabled-section {
+    margin-top: auto;
+    background-color: rgba(11, 17, 32, 0.55);
+    border: 1px dashed var(--border-color);
+    border-radius: 5px;
+    padding: 0.5rem 0.6rem;
+    opacity: 0.62;
+    filter: grayscale(65%);
+    cursor: not-allowed;
+    user-select: none;
+}
+
+.card-actions-disabled .btn:disabled {
+    width: 100%;
+    pointer-events: none;
+}
+
+.security-disabled-text {
+    margin-top: 0.38rem;
+    font-size: 0.76rem;
+    line-height: 1.35;
+    color: var(--fg-muted);
+}
+
+.card-links {
+    margin-top: 0.1rem;
+}
+
+.security-disabled-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.15rem 0.45rem 0.15rem 0.2rem;
+    border-radius: 4px;
+    border: 1px dashed var(--border-color);
+    background-color: rgba(11, 17, 32, 0.55);
+    opacity: 0.62;
+    filter: grayscale(65%);
+    cursor: not-allowed;
+}
+
+.security-disabled-inline .btn:disabled {
+    pointer-events: none;
+}
+
+.security-disabled-badge {
+    font-size: 0.75rem;
+    color: var(--fg-muted);
+    white-space: nowrap;
+}
+
+.card-footer-note {
+    margin-top: auto;
+    padding-top: 0.3rem;
+}
+
+/* =========================================================================
+ * TELEMETRIA HARDWARE (`Horizontal.TProgressbar`)
+ * ========================================================================= */
+.telemetry-meta-pills {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.84rem;
+}
+
+.telemetry-meta-pills strong {
+    color: var(--fg-text);
+    font-family: Consolas, monospace;
+}
+
+.sep {
+    color: var(--border-color);
+}
+
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(220px, 1fr));
+    gap: 1rem;
+}
+
+.metric-item {
+    background-color: rgba(11, 17, 32, 0.45);
+    border: 1px solid var(--border-color);
+    border-radius: 5px;
+    padding: 0.7rem 0.85rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+}
+
+.metric-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.metric-name {
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--fg-text);
+}
+
+.metric-value {
+    font-family: Consolas, monospace;
+    font-weight: 700;
+    font-size: 0.88rem;
+    color: var(--accent-blue);
+}
+
+.progress-track {
+    width: 100%;
+    height: 10px;
+    background-color: var(--bg-input);
+    border-radius: 3px;
+    overflow: hidden;
+    border: 1px solid rgba(51, 65, 85, 0.7);
+}
+
+.progress-fill {
+    height: 100%;
+    background-color: var(--accent-blue);
+    transition: width 0.35s ease, background-color 0.25s ease;
+}
+
+.progress-fill.level-warn {
+    background-color: var(--accent-amber);
+}
+
+.progress-fill.level-crit {
+    background-color: var(--accent-red);
+}
+
+.metric-sub {
+    font-size: 0.78rem;
+}
+
+/* =========================================================================
+ * TABELLE TREEVIEW (`Treeview` & `Treeview.Heading` da `styles.py`)
+ * ========================================================================= */
+.tables-grid {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 0.85rem;
+}
+
+.filter-group {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.odf-input,
+.odf-select {
+    background-color: var(--bg-input);
+    color: var(--fg-text);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.34rem 0.6rem;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.85rem;
+    outline: none;
+}
+
+.odf-input:focus,
+.odf-select:focus {
+    border-color: var(--accent-blue);
+}
+
+.table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+}
+
+.table-scroll {
+    max-height: 270px;
+    overflow-y: auto;
+}
+
+.odf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.84rem;
+    background-color: var(--bg-input);
+}
+
+.odf-table thead th {
+    background-color: var(--border-color);
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    text-align: left;
+    padding: 0.5rem 0.65rem;
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    white-space: nowrap;
+}
+
+.odf-table thead th.col-center {
+    text-align: center;
+}
+
+.odf-table tbody td {
+    padding: 0.48rem 0.65rem;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.45);
+    vertical-align: middle;
+}
+
+.odf-table tbody tr:hover {
+    background-color: rgba(3, 105, 161, 0.35);
+}
+
+.odf-table tbody tr.row-ok .status-cell {
+    color: var(--tag-ok);
+    font-weight: 700;
+}
+
+.odf-table tbody tr.row-warn .status-cell {
+    color: var(--tag-warn);
+    font-weight: 700;
+}
+
+.odf-table tbody tr.row-err .status-cell {
+    color: var(--tag-err);
+    font-weight: 700;
+}
+
+.odf-table tbody tr.row-mod .status-cell {
+    color: var(--accent-blue);
+    font-weight: 700;
+}
+
+/* =========================================================================
+ * NOTEBOOK SCHEDE (`TNotebook` & `TNotebook.Tab` da `styles.py`)
+ * ========================================================================= */
+.notebook-section {
+    display: flex;
+    flex-direction: column;
+}
+
+.notebook-tabs {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-left: 4px;
+}
+
+.notebook-tab {
+    background-color: var(--bg-card);
+    color: var(--fg-muted);
+    border: 1px solid var(--border-color);
+    border-bottom: none;
+    border-radius: 5px 5px 0 0;
+    padding: 0.55rem 1.05rem;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.notebook-tab:hover {
+    background-color: var(--border-color);
+    color: #ffffff;
+}
+
+.notebook-tab.active {
+    background-color: var(--accent-blue-dark);
+    border-color: var(--accent-blue-dark);
+    color: #ffffff;
+}
+
+.notebook-body {
+    border-top-left-radius: 4px;
+}
+
+.tab-panel {
+    display: none;
+    flex-direction: column;
+    gap: 0.65rem;
+}
+
+.tab-panel.active {
+    display: flex;
+}
+
+.panel-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.toolbar-left,
+.toolbar-right {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+/* Console Live (`tab_requests.py`) */
+.console-box {
+    background-color: var(--bg-console);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.65rem 0.8rem;
+    height: 240px;
+    overflow-y: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.82rem;
+    line-height: 1.5;
+}
+
+.log-line {
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.log-line.LISTEN { color: var(--accent-blue); }
+.log-line.REQ_IN { color: var(--tag-warn); }
+.log-line.RES_OUT { color: var(--tag-ok); }
+.log-line.WARN { color: var(--accent-amber); }
+.log-line.ERROR { color: var(--tag-err); }
+.log-line.INFO { color: var(--fg-info); }
+
+/* Ispettore Payload JSON */
+.json-inspector {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.75rem 0.9rem;
+    height: 240px;
+    overflow: auto;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 0.82rem;
+    color: var(--fg-text);
+    line-height: 1.45;
+}
+
+/* =========================================================================
+ * STATUSBAR INFERIORE (`app.py`)
+ * ========================================================================= */
+.statusbar {
+    background-color: var(--bg-statusbar);
+    border-top: 1px solid var(--border-color);
+    padding: 0.45rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: 0.82rem;
+}
+
+.statusbar-left {
+    color: var(--fg-muted);
+}
+
+.statusbar-right {
+    color: var(--accent-blue);
+    font-weight: 600;
+}
+
+/* =========================================================================
+ * POPUP CODA ALERT (`OcchioDiFalco.md` Sez. 16-17)
+ * ========================================================================= */
+.alert-popup {
+    position: fixed;
+    right: 1.25rem;
+    bottom: 2.8rem;
+    width: min(390px, calc(100vw - 2rem));
+    background-color: var(--bg-card);
+    border: 2px solid var(--accent-amber);
+    border-radius: 6px;
+    padding: 0.9rem 1rem;
+    box-shadow: 0 18px 40px rgba(2, 6, 23, 0.88);
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+}
+
+.alert-popup.level-critical {
+    border-color: var(--accent-red);
+}
+
+.popup-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.popup-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    color: var(--tag-warn);
+}
+
+.alert-popup.level-critical .popup-title {
+    color: var(--tag-err);
+}
+
+.popup-queue-badge {
+    font-family: Consolas, monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    color: var(--fg-muted);
+    padding: 0.12rem 0.45rem;
+    border-radius: 4px;
+}
+
+.popup-message {
+    background-color: var(--bg-input);
+    border: 1px solid var(--border-color);
+    border-radius: 4px;
+    padding: 0.6rem 0.75rem;
+    font-size: 0.88rem;
+    color: var(--fg-text);
+}
+
+.popup-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+/* =========================================================================
+ * RESPONSIVE BREAKPOINTS
+ * ========================================================================= */
+@media (max-width: 1180px) {
+    .stack-cards-grid {
+        grid-template-columns: repeat(2, minmax(240px, 1fr));
+    }
+    .tables-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 760px) {
+    .stack-cards-grid,
+    .metrics-grid {
+        grid-template-columns: 1fr;
+    }
+    .topbar {
+        padding: 0.7rem 0.9rem;
+    }
+    .main-shell {
+        padding: 0.8rem 0.85rem;
+    }
+}

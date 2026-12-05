@@ -1,7 +1,7 @@
 """
 Tab 4 - Listener Richieste Client, Script di Risposta & Console Live:
 Ascolta su socket HTTP locale (default `127.0.0.1:5050`) le richieste provenienti
-dai client web (es. `http://127.0.0.1/occhio-di-falco/` - Server Health Checker),
+dai client web (es. `http://127.0.0.1/health-checker/` - Server Health Checker),
 mostra in tempo reale la tabella delle richieste intercettate, lo script/payload
 di risposta generato e la console live di ascolto e risposta.
 """
@@ -26,6 +26,7 @@ from .config import (
     CUSTOM_COMMANDS,
     DEFAULT_API_HOST,
     DEFAULT_API_PORT,
+    ALLOW_WEB_COMMANDS,
     strip_ansi,
 )
 from .styles import ThemeColors
@@ -35,7 +36,7 @@ from .styles import ThemeColors
 # CODICE SORGENTE DELLO SCRIPT DI RISPOSTA (VISUALIZZABILE NELL'ISPETTORE)
 # =============================================================================
 PYTHON_RESPONSE_SCRIPT_SOURCE = '''# === SCRIPT PYTHON DI ASCOLTO & RISPOSTA (OcchioDiFalco API Listener) ===
-# In ascolto su http://127.0.0.1:5050 per richieste da http://127.0.0.1/occhio-di-falco/
+# In ascolto su http://127.0.0.1:5050 per richieste da http://127.0.0.1/health-checker/
 
 def build_health_response_payload(app, endpoint="/api/health", query_params=None):
     """
@@ -95,7 +96,7 @@ def build_health_response_payload(app, endpoint="/api/health", query_params=None
 
 CLIENT_PHP_JS_SNIPPET = '''<?php
 /**
- * Esempio Client: OcchioDiFalcoWebServer/occhio-di-falco/index.php
+ * Esempio Client: OcchioDiFalcoWebServer/health-checker/index.php
  * Interrogazione del listener Python OcchioDiFalco (http://127.0.0.1:5050/api/health)
  */
 $apiUrl = 'http://127.0.0.1:5050/api/health';
@@ -104,7 +105,7 @@ $ctx = stream_context_create([
         'method'  => 'GET',
         'timeout' => 1.5,
         'header'  => "Accept: application/json\\r\\n" .
-                     "Referer: http://127.0.0.1/occhio-di-falco/\\r\\n" .
+                     "Referer: http://127.0.0.1/health-checker/\\r\\n" .
                      "X-Client-Service: Server-Health-Checker\\r\\n"
     ]
 ]);
@@ -134,7 +135,7 @@ class ReusableThreadingHTTPServer(ThreadingHTTPServer):
 
 class RequestsTab(ttk.Frame):
     """
-    Scheda 4: Controllo richieste client (es. da http://127.0.0.1/occhio-di-falco/),
+    Scheda 4: Controllo richieste client (es. da http://127.0.0.1/health-checker/),
     ispettore dello script/payload di risposta e console live del listener HTTP.
     """
 
@@ -192,7 +193,7 @@ class RequestsTab(ttk.Frame):
 
         ttk.Label(
             header_row,
-            text="📡 Listener Richieste Client & API Server (per /occhio-di-falco/)",
+            text="📡 Listener Richieste Client & API Server (per /health-checker/)",
             style="CardTitle.TLabel"
         ).pack(side="left")
 
@@ -265,8 +266,8 @@ class RequestsTab(ttk.Frame):
 
         ttk.Button(
             controls_row,
-            text="🌐 Apri /occhio-di-falco/",
-            command=lambda: self.app.open_url("http://127.0.0.1/occhio-di-falco/")
+            text="🌐 Apri /health-checker/",
+            command=lambda: self.app.open_url("http://127.0.0.1/health-checker/")
         ).pack(side="left", padx=3)
 
         # ---------------------------------------------------------------------
@@ -571,31 +572,46 @@ class RequestsTab(ttk.Frame):
                         "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                     }
                 elif route in ("/command", "/api/command"):
-                    cmd_str = query_params.get("cmd", "")
-                    if not cmd_str and raw_body:
-                        try:
-                            body_json = json.loads(raw_body)
-                            cmd_str = body_json.get("cmd", "")
-                        except Exception:
-                            pass
-                    clean_cmd = str(cmd_str).strip().lower()
-                    if clean_cmd in CUSTOM_COMMANDS:
-                        tab_ref.app.run_custom_command(clean_cmd)
+                    if not ALLOW_WEB_COMMANDS:
+                        status_code = 403
+                        tab_ref.console_log(
+                            f"[WARN] Tentativo comando web bloccato su {route} (disabilitato per sicurezza)",
+                            "WARN"
+                        )
                         payload = {
-                            "ok": True,
+                            "ok": False,
                             "endpoint": route,
-                            "executed_command": clean_cmd,
-                            "target_service": CUSTOM_COMMANDS[clean_cmd]["service"],
-                            "message": f"Comando '{clean_cmd}' avviato da OcchioDiFalco.",
+                            "blocked": True,
+                            "error": "Esecuzione comandi da web disabilitata per motivi di sicurezza.",
+                            "detail": "Avvio e arresto dei servizi sono consentiti solo dall'app desktop OcchioDiFalco.",
                             "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
                         }
                     else:
-                        status_code = 400
-                        payload = {
-                            "ok": False,
-                            "error": f"Comando non valido o non autorizzato: '{clean_cmd}'",
-                            "allowed_commands": list(CUSTOM_COMMANDS.keys()),
-                        }
+                        cmd_str = query_params.get("cmd", "")
+                        if not cmd_str and raw_body:
+                            try:
+                                body_json = json.loads(raw_body)
+                                cmd_str = body_json.get("cmd", "")
+                            except Exception:
+                                pass
+                        clean_cmd = str(cmd_str).strip().lower()
+                        if clean_cmd in CUSTOM_COMMANDS:
+                            tab_ref.app.run_custom_command(clean_cmd)
+                            payload = {
+                                "ok": True,
+                                "endpoint": route,
+                                "executed_command": clean_cmd,
+                                "target_service": CUSTOM_COMMANDS[clean_cmd]["service"],
+                                "message": f"Comando '{clean_cmd}' avviato da OcchioDiFalco.",
+                                "timestamp": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                            }
+                        else:
+                            status_code = 400
+                            payload = {
+                                "ok": False,
+                                "error": f"Comando non valido o non autorizzato: '{clean_cmd}'",
+                                "allowed_commands": list(CUSTOM_COMMANDS.keys()),
+                            }
                 else:
                     status_code = 404
                     payload = {
@@ -718,7 +734,7 @@ class RequestsTab(ttk.Frame):
 
     def simulate_client_request(self):
         """
-        Simula una richiesta HTTP reale dal client `/occhio-di-falco/` verso il listener Python
+        Simula una richiesta HTTP reale dal client `/health-checker/` verso il listener Python
         così da testare e visualizzare subito la richiesta, lo script di risposta e la console.
         """
         if not self.is_listening:
@@ -739,7 +755,7 @@ class RequestsTab(ttk.Frame):
                     url,
                     headers={
                         "Accept": "application/json",
-                        "Referer": "http://127.0.0.1/occhio-di-falco/",
+                        "Referer": "http://127.0.0.1/health-checker/",
                         "X-Client-Service": "Server-Health-Checker (Test GUI)",
                         "User-Agent": "OcchioDiFalco-HealthChecker/1.0",
                     },
@@ -897,7 +913,7 @@ class RequestsTab(ttk.Frame):
                 live_preview = json.dumps(self.build_health_payload(), indent=2, ensure_ascii=False)
                 content = (
                     "=== ANTEPRIMA LIVE PAYLOAD DI RISPOSTA (/api/health) ===\n"
-                    "(Nessuna richiesta selezionata — clicca su '🧪 Simula Richiesta Client' o apri /occhio-di-falco/)\n\n"
+                    "(Nessuna richiesta selezionata — clicca su '🧪 Simula Richiesta Client' o apri /health-checker/)\n\n"
                     f"{live_preview}\n"
                 )
 
